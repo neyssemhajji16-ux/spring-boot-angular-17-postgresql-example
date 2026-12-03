@@ -30,6 +30,25 @@ pipeline {
                 }
             }
         }
+        stage('Building image Frontend') {
+            steps {
+                dir('angular-17-client') {
+                    sh 'docker build -t neyssem/angular-frontend:1.0.0 .'
+                }
+            }
+        }
+        stage('Deploy Image Frontend') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    retry(3) {
+                        sh '''
+                            echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                            docker push neyssem/angular-frontend:1.0.0
+                        '''
+                    }
+                }
+            }
+        }
         stage('Docker Compose') {
             steps {
                 sh 'docker compose up -d'
