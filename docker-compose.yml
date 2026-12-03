@@ -28,10 +28,7 @@ services:
     tty: true
 
   app-frontend:
-    build:
-      context: ./angular-17-client
-      dockerfile: Dockerfile
-    image: neyssem/angular-frontend:test
+    image: neyssem/angular-frontend:1.0.0
     restart: unless-stopped
     ports:
       - "4200:80"
