@@ -23,10 +23,12 @@ pipeline {
         stage('Deploy Image') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
-                    sh '''
-                        echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
-                        docker push neyssem/spring-backend:1.0.0
-                    '''
+                    retry(3) {
+                        sh '''
+                            echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                            docker push neyssem/spring-backend:1.0.0
+                        '''
+                    }
                 }
             }
         }
@@ -52,6 +54,30 @@ pipeline {
         stage('Docker Compose') {
             steps {
                 sh 'docker compose up -d'
+            }
+        }
+    }
+    post {
+        success {
+            script {
+                try {
+                    mail to: 'neyssemhajji16@gmail.com',
+                         subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                         body: "Le build #${env.BUILD_NUMBER} est réussi.\nDétails : ${env.BUILD_URL}"
+                } catch (e) {
+                    echo "Mail non envoyé : ${e.getMessage()}"
+                }
+            }
+        }
+        failure {
+            script {
+                try {
+                    mail to: 'neyssemhajji16@gmail.com',
+                         subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                         body: "Le build #${env.BUILD_NUMBER} a échoué.\nDétails : ${env.BUILD_URL}"
+                } catch (e) {
+                    echo "Mail non envoyé : ${e.getMessage()}"
+                }
             }
         }
     }
