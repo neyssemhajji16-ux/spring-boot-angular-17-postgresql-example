@@ -59,12 +59,12 @@ pipeline {
     }
       post {
         success {
-            emailext to: 'TON_EMAIL@gmail.com',
+            emailext to: 'neyssemhajji16@gmail.com',
                      subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                      body: "Le build #${env.BUILD_NUMBER} est réussi.\nDétails : ${env.BUILD_URL}"
         }
         failure {
-            emailext to: 'TON_EMAIL@gmail.com',
+            emailext to: 'neyssemhajji16@gmail.com',
                      subject: "FAILURE: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                      body: "Le build #${env.BUILD_NUMBER} a échoué.\nDétails : ${env.BUILD_URL}"
         }
